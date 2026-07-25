@@ -893,10 +893,10 @@ PAGE = """
 
   .rank-badge { font-size:10.5px; padding:2px 7px; border-radius:20px; font-weight:600;
                 white-space:nowrap; display:inline-block; width:fit-content; }
-  .rk-best { background:#fff4d6; color:#8a6100; border:1px solid #f3dfa0; }
+  .rk-best { background:#d7f5e3; color:#0a6b3b; border:1px solid #9fe3bd; }
   .rk-great { background:#eafff2; color:#0f7a3d; border:1px solid #b9ecce; }
   .rk-good  { background:#eef8ec; color:#3f8a2b; border:1px solid #cfe9c4; }
-  .rk-mid   { background:#f2f4f8; color:#5b6472; border:1px solid #e1e5eb; }
+  .rk-mid   { background:#fff8e6; color:#8a6100; border:1px solid #f3dfa0; }
   .rk-high  { background:#fff2e8; color:#a15a19; border:1px solid #f5cfa9; }
   .rk-bad   { background:#fdecec; color:#b00020; border:1px solid #f5b5bd; }
 
@@ -927,10 +927,15 @@ PAGE = """
 
   .manual-cart { border:2px solid var(--blue); border-radius:14px; padding:16px 18px;
                  margin:0 0 20px; background:#f7faff; display:none; }
-  .manual-select-wrap { display:inline-flex; align-items:center; margin-inline-end:2px; }
-  .manual-select-wrap input { width:17px; height:17px; cursor:pointer; }
+  .manual-select-row { display:flex; align-items:center; gap:8px; padding:10px 20px;
+                        background:#f7f9fc; border-bottom:1px solid var(--border);
+                        font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none; }
+  .manual-select-row input { width:16px; height:16px; cursor:pointer; flex:none; }
 
-  .overview-shop { transition:opacity .12s, border-color .12s, background .12s; }
+  .overview-shop { border:1px solid var(--border); border-radius:14px; margin-bottom:14px;
+                    background:#fff; overflow:hidden;
+                    transition:opacity .12s, border-color .12s, background .12s; }
+  .overview-shop details.shop { border:none; border-radius:0; margin-bottom:0; background:transparent; padding:18px 20px; }
   .overview-shop.is-selected { border-color:var(--blue); box-shadow:0 0 0 2px rgba(37,99,235,.15); }
   .overview-shop.is-relevant { border-color:#f0b429; background:#fffaf0; }
   .overview-shop.is-irrelevant { opacity:.4; }
@@ -1045,34 +1050,37 @@ PAGE = """
 
       <div id="shopList">
       {% for shop in results.overview %}
-        <details class="shop overview-shop" data-shop-id="{{ shop.id }}" data-count="{{ shop.count }}"
-                  data-score="{{ shop.avg_percentile or 0 }}" data-total="{{ shop.total }}" data-name="{{ shop.name }}">
-          <summary class="shop-head">
-            <span class="manual-select-wrap" onclick="event.stopPropagation()">
-              <input type="checkbox" class="manual-select" data-shop-id="{{ shop.id }}" title="افزودن به سبد دستی">
-            </span>
-            <h3 style="display:inline">{{ shop.name }}
-              {% if shop.local %}<span class="badge-local">شیراز/فارس · بدون ارسال</span>{% endif %}
-              {% if shop.score_label %}<span class="rank-badge {{ shop.score_class }}">{{ shop.score_label }}</span>{% endif %}
-              <span class="relevant-badge" data-role="relevant-badge" style="display:none"></span>
-            </h3>
-            <span class="badge-count">{{ shop.count }} از {{ results.n_products }} کالا</span>
-          </summary>
-          {% for p in shop.products %}
-            <div class="item">
-              <span class="name">
-                {% if p.image %}<img class="thumb" src="{{ p.image }}" alt="" loading="lazy">{% endif %}
-                <span class="txt">
-                  {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}
-                  {% if p.torob_url %}<a class="torob-link" href="{{ p.torob_url }}" target="_blank" rel="noopener">🔗 صفحه ترب</a>{% endif %}
-                  {% if p.rank_label %}<span class="rank-badge {{ p.rank_class }}">{{ p.rank_label }}</span>{% endif %}
+        <div class="overview-shop" data-shop-id="{{ shop.id }}" data-count="{{ shop.count }}"
+             data-score="{{ shop.avg_percentile or 0 }}" data-total="{{ shop.total }}" data-name="{{ shop.name }}">
+          <label class="manual-select-row">
+            <input type="checkbox" class="manual-select" data-shop-id="{{ shop.id }}">
+            <span>افزودن به سبد دستی</span>
+            <span class="relevant-badge" data-role="relevant-badge" style="display:none"></span>
+          </label>
+          <details class="shop">
+            <summary class="shop-head">
+              <h3 style="display:inline">{{ shop.name }}
+                {% if shop.local %}<span class="badge-local">شیراز/فارس · بدون ارسال</span>{% endif %}
+                {% if shop.score_label %}<span class="rank-badge {{ shop.score_class }}">{{ shop.score_label }}</span>{% endif %}
+              </h3>
+              <span class="badge-count">{{ shop.count }} از {{ results.n_products }} کالا</span>
+            </summary>
+            {% for p in shop.products %}
+              <div class="item">
+                <span class="name">
+                  {% if p.image %}<img class="thumb" src="{{ p.image }}" alt="" loading="lazy">{% endif %}
+                  <span class="txt">
+                    {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}
+                    {% if p.torob_url %}<a class="torob-link" href="{{ p.torob_url }}" target="_blank" rel="noopener">🔗 صفحه ترب</a>{% endif %}
+                    {% if p.rank_label %}<span class="rank-badge {{ p.rank_class }}">{{ p.rank_label }}</span>{% endif %}
+                  </span>
                 </span>
-              </span>
-              <span class="price">{{ '{:,}'.format(p.price) }} تومان</span>
-            </div>
-          {% endfor %}
-          <div class="subtotal-line"><span>جمع کالاهای موجود در این فروشگاه</span><span>{{ '{:,}'.format(shop.total) }} تومان</span></div>
-        </details>
+                <span class="price">{{ '{:,}'.format(p.price) }} تومان</span>
+              </div>
+            {% endfor %}
+            <div class="subtotal-line"><span>جمع کالاهای موجود در این فروشگاه</span><span>{{ '{:,}'.format(shop.total) }} تومان</span></div>
+          </details>
+        </div>
       {% endfor %}
       </div>
     {% endif %}
